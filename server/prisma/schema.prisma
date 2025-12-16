@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Location {
+  id         String      @id
+  name       String
+  district   String
+  warehouses Warehouse[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Port {
+  id         String      @id
+  name       String
+  district   String
+  iceVendors IceVendor[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Warehouse {
+  id         String   @id
+  name       String
+  address    String
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  status     String   @default("green") // green, yellow, red
+  waitTime   String?
+  capacity   String?
+  phone      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model IceVendor {
+  id          String   @id
+  name        String
+  portId      String
+  port        Port     @relation(fields: [portId], references: [id], onDelete: Cascade)
+  status      String   @default("available") // available, unavailable, low
+  openHours   String?
+  phone       String?
+  restockTime String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PriceInfo {
+  id        Int      @id @default(autoincrement())
+  hpp       Int      @default(0)
+  tengkulak Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Admin {
+  id             String    @id @default(uuid())
+  username       String    @unique
+  pinHash        String
+  role           String    @default("admin")
+  apiToken       String?   @unique
+  tokenExpiresAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Report {
+  id             String   @id @default(uuid())
+  type           String   // pertanian, perikanan
+  message        String
+  phone          String?
+  whatsappNumber String?
+  whatsappSent   Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
